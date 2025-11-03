@@ -7,8 +7,12 @@
 use std::{
     collections::HashMap,
     hash::{BuildHasher, Hash},
-    time::{Duration, Instant},
 };
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::{Instant, SystemTime};
+#[cfg(not(target_family = "wasm"))]
+use std::time::{Instant, SystemTime};
+use std::time::Duration;
 
 #[cfg(feature = "serde1")]
 #[cfg_attr(docsrs, doc(cfg(feature = "serde1")))]

@@ -4,9 +4,15 @@ use futures::future::{AbortHandle, AbortRegistration};
 use std::{
     collections::hash_map,
     task::{Context, Poll},
-    time::Instant,
 };
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
+#[cfg(not(target_family = "wasm"))]
 use tokio_util::time::delay_queue::{self, DelayQueue};
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio_util::delay_queue::{self, DelayQueue};
 use tracing::Span;
 
 /// A data structure that tracks in-flight requests. It aborts requests,

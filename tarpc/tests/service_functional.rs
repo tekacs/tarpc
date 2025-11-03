@@ -3,7 +3,6 @@ use futures::{
     future::{join_all, ready},
     prelude::*,
 };
-use std::time::{Duration, Instant};
 use tarpc::{
     client::{self},
     context,
@@ -11,6 +10,11 @@ use tarpc::{
     transport::channel,
 };
 use tokio::join;
+use std::time::Duration;
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
 
 #[tarpc_plugins::service]
 trait Service {

@@ -27,11 +27,13 @@ use std::{
         Arc,
         atomic::{AtomicUsize, Ordering},
     },
-    time::SystemTime,
 };
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::SystemTime;
+#[cfg(not(target_family = "wasm"))]
+use std::time::SystemTime;
 use tokio::sync::{mpsc, oneshot};
 use tracing::Span;
-
 /// Settings that control the behavior of the client.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
@@ -124,7 +126,7 @@ where
         skip(self, ctx, request),
         fields(
             rpc.trace_id = tracing::field::Empty,
-            rpc.deadline = %humantime::format_rfc3339(SystemTime::now() + ctx.deadline.time_until()),
+            // rpc.deadline = %humantime::format_rfc3339(system_time_to_std(SystemTime::now() + ctx.deadline.time_until())),
             otel.kind = "client",
             otel.name = %request.name())
         )]

@@ -250,7 +250,11 @@ pub(crate) mod util;
 
 pub use crate::transport::sealed::Transport;
 
-use std::{any::Any, error::Error, io, sync::Arc, time::Instant};
+use std::{any::Any, error::Error, io, sync::Arc};
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
 
 /// A message from a client to a server.
 #[derive(Debug)]

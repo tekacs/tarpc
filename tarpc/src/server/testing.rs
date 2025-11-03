@@ -12,8 +12,12 @@ use crate::{
 };
 use futures::{Sink, Stream, task::*};
 use pin_project::pin_project;
-use std::{collections::VecDeque, io, pin::Pin, time::Instant};
+use std::{collections::VecDeque, io, pin::Pin};
 use tracing::Span;
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
 
 #[pin_project]
 pub(crate) struct FakeChannel<In, Out> {

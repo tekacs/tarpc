@@ -10,10 +10,12 @@
 use crate::trace::{self, TraceId};
 use opentelemetry::trace::TraceContextExt;
 use static_assertions::assert_impl_all;
-use std::{
-    convert::TryFrom,
-    time::{Duration, Instant},
-};
+use std::convert::TryFrom;
+use std::time::Duration;
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 /// A request context that carries request-scoped information like deadlines and trace information.
@@ -41,7 +43,11 @@ pub struct Context {
 #[cfg(feature = "serde1")]
 mod absolute_to_relative_time {
     pub use serde::{Deserialize, Deserializer, Serialize, Serializer};
-    pub use std::time::{Duration, Instant};
+    pub use std::time::Duration;
+    #[cfg(target_family = "wasm")]
+    use wasmtimer::std::Instant;
+    #[cfg(not(target_family = "wasm"))]
+    use std::time::Instant;
 
     pub fn serialize<S>(deadline: &Instant, serializer: S) -> Result<S::Ok, S::Error>
     where

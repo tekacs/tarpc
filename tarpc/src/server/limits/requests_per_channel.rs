@@ -183,10 +183,12 @@ mod tests {
         testing::{self, FakeChannel, PollExt},
     };
     use pin_utils::pin_mut;
-    use std::{
-        marker::PhantomData,
-        time::{Duration, Instant},
-    };
+    use std::marker::PhantomData;
+    use std::time::Duration;
+    #[cfg(target_family = "wasm")]
+    use wasmtimer::std::Instant;
+    #[cfg(not(target_family = "wasm"))]
+    use std::time::Instant;
     use tracing::Span;
 
     #[tokio::test]
